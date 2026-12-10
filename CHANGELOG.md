@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Fixed
+
+- **File conflicts during transfers.** Keep the overwrite, skip, and cancel prompt in front of the file panel when a dropped file already exists at the destination.
+
 ## 0.4.0
 
 ### Added

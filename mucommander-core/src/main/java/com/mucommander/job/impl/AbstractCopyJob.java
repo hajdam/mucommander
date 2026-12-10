@@ -145,12 +145,7 @@ public abstract class AbstractCopyJob extends TransferFileJob {
                 FileCollisionDialog.FileCollisionAction choice;
                 // Use default action if one has been set, if not show up a dialog
                 if (defaultFileExistsAction == FileCollisionDialog.FileCollisionAction.ASK) {
-                    FileCollisionDialog dialog = new FileCollisionDialog(getProgressDialog(), getMainFrame().getJFrame(), collision, file, destFile, true, true);
-                    choice = (FileCollisionDialog.FileCollisionAction) waitForUserResponse(dialog);
-                    // If 'apply to all' was selected, this choice will be used for any other files (user will not be asked again)
-                    if (dialog.applyToAllSelected()) {
-                        defaultFileExistsAction = choice;
-                    }
+                    choice = askAboutCollision(collision, file, destFile);
                 } else {
                     choice = defaultFileExistsAction;
                 }
@@ -203,6 +198,23 @@ public abstract class AbstractCopyJob extends TransferFileJob {
             break;    // no collision
         }
         return destFile;
+    }
+
+    private FileCollisionDialog.FileCollisionAction askAboutCollision(int collision, AbstractFile source, AbstractFile destination) {
+        return (FileCollisionDialog.FileCollisionAction) waitForUserResponse(() -> {
+            // Quick and hidden transfers may have no visible progress window. Choose the owner
+            // on the event dispatch thread, after the job is paused and just before showing the prompt.
+            var frame = getMainFrame().getJFrame();
+            var progress = getProgressDialog();
+            var dialog = progress != null && progress.isShowing()
+                    ? new FileCollisionDialog(progress, frame, collision, source, destination, true, true)
+                    : new FileCollisionDialog(frame, frame, collision, source, destination, true, true);
+            var choice = (FileCollisionDialog.FileCollisionAction) dialog.getActionValue();
+            if (choice != null && dialog.applyToAllSelected()) {
+                defaultFileExistsAction = choice;
+            }
+            return choice;
+        });
     }
     
     /**

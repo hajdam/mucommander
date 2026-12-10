@@ -17,6 +17,7 @@
 
 package com.mucommander.ui.dnd;
 
+import java.awt.Desktop;
 import java.awt.Point;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
@@ -152,7 +153,8 @@ public class FileDropTransferHandler extends TransferHandler {
         }
 
         FileSet droppedFiles = DnDContext.getDraggedFiles();
-        if (droppedFiles == null) {
+        boolean externalDrop = droppedFiles == null;
+        if (externalDrop) {
             droppedFiles = TransferableFileSet.getTransferFiles(support.getTransferable());
         }
         if (droppedFiles == null || droppedFiles.isEmpty()) {
@@ -182,7 +184,16 @@ public class FileDropTransferHandler extends TransferHandler {
         MainFrame mainFrame = folderPanel.getMainFrame();
         FileSet files = droppedFiles;
         // Let the native drop callback return before opening a modal progress dialog.
-        SwingUtilities.invokeLater(() -> startTransfer(mainFrame, files, destination, dropAction));
+        SwingUtilities.invokeLater(() -> {
+            // The drag source can still own the foreground when a conflict is detected immediately.
+            if (MAC && externalDrop && Desktop.isDesktopSupported()) {
+                Desktop desktop = Desktop.getDesktop();
+                if (desktop.isSupported(Desktop.Action.APP_REQUEST_FOREGROUND)) {
+                    desktop.requestForeground(true);
+                }
+            }
+            startTransfer(mainFrame, files, destination, dropAction);
+        });
         return true;
     }
 
