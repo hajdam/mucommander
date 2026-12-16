@@ -181,10 +181,9 @@ public abstract class AbstractCopyJob extends TransferFileJob {
                     }
                     break;
                 } else if (choice == FileCollisionDialog.FileCollisionAction.RENAME) {
-                    setPaused(true);
-                    FileCollisionRenameDialog dlg = new FileCollisionRenameDialog(getMainFrame(), destFile);
-                    String destFileName = (String) waitForUserResponseObject(dlg);
-                    setPaused(false);
+                    AbstractFile existingFile = destFile;
+                    String destFileName = (String) waitForUserResponseObject(() ->
+                            new FileCollisionRenameDialog(getPromptOwner(), existingFile).getUserInput());
                     if (destFileName != null) {
                         destFile = createDestinationFile(file, destFolder, destFileName);
                     } else {

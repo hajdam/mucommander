@@ -39,6 +39,7 @@ import com.mucommander.os.notifier.NotificationType;
 import com.mucommander.translator.Translator;
 import com.mucommander.ui.dialog.DialogAction;
 import com.mucommander.ui.dialog.QuestionDialog;
+import com.mucommander.ui.dialog.file.FileCollisionDialog;
 import com.mucommander.ui.dialog.file.ProgressDialog;
 import com.mucommander.ui.main.FolderPanel;
 import com.mucommander.ui.main.MainFrame;
@@ -605,24 +606,14 @@ public abstract class FileJob implements com.mucommander.job.FileJob {
         if(NotifierProvider.isAvailable() && NotifierProvider.getNotifier().isEnabled())
             NotifierProvider.displayBackgroundNotification(NotificationType.JOB_ERROR, title, message);
 
-        QuestionDialog dialog;
-        if(getProgressDialog()==null)
-            dialog = new QuestionDialog(getMainFrame().getJFrame(),
-                                        title,
-                                        message,
-                                        getMainFrame().getJFrame(),
-                                        actionChoices,
-                                        0);
-        else
-            dialog = new QuestionDialog(getProgressDialog(), 
-                                        title,
-                                        message,
-                                        getMainFrame().getJFrame(),
-                                        actionChoices,
-                                        0);
-
-        // Cancel or close dialog stops this job
-        DialogAction userChoice = waitForUserResponse(dialog);
+        DialogAction userChoice = waitForUserResponse(() -> {
+            var frame = getMainFrame().getJFrame();
+            var progress = getProgressDialog();
+            var dialog = progress != null && progress.isShowing()
+                    ? new QuestionDialog(progress, title, message, frame, actionChoices, 0)
+                    : new QuestionDialog(frame, title, message, frame, actionChoices, 0);
+            return dialog.getActionValue();
+        });
         if (userChoice == QuestionDialog.DIALOG_DISPOSED_ACTION || userChoice == FileJobAction.CANCEL)
             interrupt();
         // Keep 'skip all' choice for further error and return SKIP
@@ -635,6 +626,21 @@ public abstract class FileJob implements com.mucommander.job.FileJob {
     }
     
     
+    protected java.awt.Window getPromptOwner() {
+        return progressDialog != null && progressDialog.isShowing() ? progressDialog : mainFrame.getJFrame();
+    }
+
+    protected DialogAction confirmOverwrite(int collision, AbstractFile destination) {
+        return waitForUserResponse(() -> {
+            var frame = getMainFrame().getJFrame();
+            var progress = getProgressDialog();
+            var dialog = progress != null && progress.isShowing()
+                    ? new FileCollisionDialog(progress, frame, collision, null, destination, false, false)
+                    : new FileCollisionDialog(frame, frame, collision, null, destination, false, false);
+            return dialog.getActionValue();
+        });
+    }
+
     /**
      * Waits for the user's answer to the given question dialog, putting this
      * job in pause mode while waiting for the user.

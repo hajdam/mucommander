@@ -4,7 +4,7 @@
 
 ### Fixed
 
-- **File conflicts during transfers.** Keep the overwrite, skip, and cancel prompt in front of the file panel when a dropped file already exists at the destination.
+- **Dialog focus and placement.** Keep file conflict and error prompts in front of their parent window, including after drops from Finder. Center status bar confirmations such as Empty Trash over the main window.
 
 ## 0.4.0
 

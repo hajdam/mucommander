@@ -310,8 +310,8 @@ public class UnpackJob extends AbstractCopyJob {
             } catch (IOException e) {
                 DialogAction action = null;
                 if (archiveFile.getPassword() == null && archiveFile.shouldPromptForPassword(e)) {
-                    ArchivePasswordDialog dialog = new ArchivePasswordDialog(getMainFrame());
-                    String password = (String) dialog.getUserInput();
+                    String password = (String) waitForUserResponseObject(() ->
+                            new ArchivePasswordDialog(getPromptOwner()).getUserInput());
                     if (password != null) {
                         archiveFile.setPassword(password);
                         action = FileJobAction.RETRY;

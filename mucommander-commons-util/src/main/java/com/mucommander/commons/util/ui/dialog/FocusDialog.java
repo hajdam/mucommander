@@ -22,9 +22,12 @@ import java.awt.Component;
 import java.awt.Dialog;
 import java.awt.Dimension;
 import java.awt.Frame;
+import java.awt.KeyboardFocusManager;
 import java.awt.Rectangle;
 import java.awt.Window;
 import java.awt.event.ActionEvent;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.WindowEvent;
 import java.awt.event.WindowListener;
@@ -36,6 +39,7 @@ import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.KeyStroke;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
@@ -82,18 +86,44 @@ public class FocusDialog extends JDialog implements WindowListener {
 
     
     public FocusDialog(Frame owner, String title, Component locationRelativeComp) {
-        super(owner, title, true);
-        init(locationRelativeComp);
+        this((Window) owner, title, locationRelativeComp);
     }
 
     public FocusDialog(Dialog owner, String title, Component locationRelativeComp) {
-        super(owner, title, true);
+        this((Window) owner, title, locationRelativeComp);
+    }
+
+    protected FocusDialog(Window owner, String title, Component locationRelativeComp) {
+        super(visibleOwner(owner, locationRelativeComp), title, ModalityType.APPLICATION_MODAL);
         init(locationRelativeComp);
+    }
+
+    private static Window visibleOwner(Window owner, Component anchor) {
+        // A hidden progress dialog cannot reliably keep a prompt above the file panels.
+        if (owner == null || !owner.isShowing()) {
+            if (anchor != null && anchor.isShowing()) {
+                return DialogToolkit.getWindowForComponent(anchor);
+            }
+            while (owner != null && !owner.isShowing() && owner.getOwner() != null) {
+                owner = owner.getOwner();
+            }
+        }
+        return owner;
     }
 
     private void init(Component locationRelativeComp) {
         this.locationRelativeComp = locationRelativeComp;
         setLocationRelativeTo(locationRelativeComp);
+
+        // A native chooser may return focus to a frame just as its follow-up prompt opens.
+        addComponentListener(new ComponentAdapter() {
+            @Override
+            public void componentShown(ComponentEvent event) {
+                if (isModal()) {
+                    SwingUtilities.invokeLater(FocusDialog.this::focusIfCovered);
+                }
+            }
+        });
 
         JPanel contentPane = (JPanel)getContentPane();
         contentPane.setBorder(new EmptyBorder(6, 8, 6, 8));
@@ -209,6 +239,17 @@ public class FocusDialog extends JDialog implements WindowListener {
             DialogToolkit.fitToMinDimension(this, minimumDimension);
     }
 
+    private void focusIfCovered() {
+        if (!isShowing() || isFocused()) {
+            return;
+        }
+        Window active = KeyboardFocusManager.getCurrentKeyboardFocusManager().getActiveWindow();
+        if (active == null || active == getOwner() || active instanceof Frame) {
+            toFront();
+            requestFocus();
+        }
+    }
+
     private Rectangle getUsableBounds() {
         Window owner = getOwner();
         return ScreenServices.getUsableScreenBounds(isShowing() || owner == null ? this : owner);
@@ -226,16 +267,13 @@ public class FocusDialog extends JDialog implements WindowListener {
     public void showDialog() {
         pack();
 
-        if (locationRelativeComp == null) {
-            DialogToolkit.centerOnScreen(this);
-        } else {
-            setLocation(
-                    locationRelativeComp.getX() + (locationRelativeComp.getWidth() - getWidth()) / 2,
-                    locationRelativeComp.getY() + (locationRelativeComp.getHeight() - getHeight()) / 2);
+        Component anchor = locationRelativeComp;
+        if (anchor == null || !anchor.isShowing()) {
+            anchor = getOwner();
         }
-        if (constrainToUsableScreen) {
-            keepOnScreen(getUsableBounds());
-        }
+        setLocationRelativeTo(anchor);
+        keepOnScreen(getUsableBounds());
+
         setVisible(true);
     }
 

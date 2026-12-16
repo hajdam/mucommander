@@ -474,7 +474,7 @@ public class StatusBar extends JPanel {
             if (!opened) {
                 SwingUtilities.invokeLater(() -> {
                     if (isShowing()) {
-                        JOptionPane.showMessageDialog(this, indicator.getToolTipText(),
+                        JOptionPane.showMessageDialog(mainFrame.getJFrame(), indicator.getToolTipText(),
                                 Translator.get("status_bar.jvm_details"), JOptionPane.INFORMATION_MESSAGE);
                     }
                 });
@@ -487,7 +487,7 @@ public class StatusBar extends JPanel {
             if (!opened) {
                 SwingUtilities.invokeLater(() -> {
                     if (isShowing()) {
-                        JOptionPane.showMessageDialog(this, Translator.get("status_bar.system_settings_unavailable"),
+                        JOptionPane.showMessageDialog(mainFrame.getJFrame(), Translator.get("status_bar.system_settings_unavailable"),
                                 Translator.get("status_bar.jvm_details"), JOptionPane.WARNING_MESSAGE);
                     }
                 });
@@ -504,7 +504,7 @@ public class StatusBar extends JPanel {
                     if (OsFamily.LINUX.isCurrent()) {
                         showDiskMenu();
                     } else {
-                        JOptionPane.showMessageDialog(this, Translator.get("status_bar.disk_manager_unavailable"),
+                        JOptionPane.showMessageDialog(mainFrame.getJFrame(), Translator.get("status_bar.disk_manager_unavailable"),
                                 Translator.get("status_bar.disk_actions"), JOptionPane.WARNING_MESSAGE);
                     }
                 });
@@ -537,7 +537,7 @@ public class StatusBar extends JPanel {
         emptyTrash.setEnabled(emptyTrashAction != null && emptyTrashAction.isEnabled()
                 && trash != null && trash.getItemCount() != 0);
         emptyTrash.addActionListener(event -> {
-            int answer = JOptionPane.showConfirmDialog(this, Translator.get("status_bar.confirm_empty_trash"),
+            int answer = JOptionPane.showConfirmDialog(mainFrame.getJFrame(), Translator.get("status_bar.confirm_empty_trash"),
                     Translator.get("EmptyTrash.label"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.WARNING_MESSAGE);
             if (answer == JOptionPane.OK_OPTION)
                 emptyTrashAction.actionPerformed(event);
@@ -590,7 +590,7 @@ public class StatusBar extends JPanel {
         if (diskVolumes.size() > 1) {
             String names = diskVolumes.stream().map(candidate -> candidate.name + " (" + candidate.mountPoint + ")")
                     .collect(Collectors.joining("\n"));
-            int answer = JOptionPane.showConfirmDialog(this,
+            int answer = JOptionPane.showConfirmDialog(mainFrame.getJFrame(),
                     Translator.get("status_bar.eject_shared_disk") + "\n" + names,
                     Translator.get("status_bar.eject"), JOptionPane.OK_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
             if (answer != JOptionPane.OK_OPTION)
@@ -610,7 +610,7 @@ public class StatusBar extends JPanel {
             LOGGER.debug("Could not eject external disk", error);
             SwingUtilities.invokeLater(() -> {
                 if (isShowing()) {
-                    JOptionPane.showMessageDialog(this, Translator.get("status_bar.eject_failed", volume.name),
+                    JOptionPane.showMessageDialog(mainFrame.getJFrame(), Translator.get("status_bar.eject_failed", volume.name),
                             Translator.get("status_bar.eject"), JOptionPane.WARNING_MESSAGE);
                 }
             });
@@ -646,7 +646,7 @@ public class StatusBar extends JPanel {
             if (!opened) {
                 SwingUtilities.invokeLater(() -> {
                     if (isShowing()) {
-                        JOptionPane.showMessageDialog(this, Translator.get("status_bar.date_and_time_unavailable"),
+                        JOptionPane.showMessageDialog(mainFrame.getJFrame(), Translator.get("status_bar.date_and_time_unavailable"),
                                 Translator.get("status_bar.date_and_time"), JOptionPane.WARNING_MESSAGE);
                     }
                 });

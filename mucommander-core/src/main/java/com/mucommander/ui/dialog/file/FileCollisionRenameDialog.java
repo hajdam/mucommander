@@ -20,6 +20,7 @@ package com.mucommander.ui.dialog.file;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
+import java.awt.Window;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -58,14 +59,12 @@ public class FileCollisionRenameDialog extends FocusDialog implements ActionList
     private final static Dimension MAXIMUM_DIALOG_DIMENSION = new Dimension(400,10000);
 
 
-    /**
-     * Creates a new rename file dialog.
-     *
-     * @param mainFrame the parent MainFrame 
-     * @param file the file to rename.
-     */
     public FileCollisionRenameDialog(MainFrame mainFrame, AbstractFile file) {
-        super(mainFrame.getJFrame(), Translator.get("rename"), mainFrame.getJFrame());
+        this(mainFrame.getJFrame(), file);
+    }
+
+    public FileCollisionRenameDialog(Window owner, AbstractFile file) {
+        super(owner, Translator.get("rename"), owner);
 
         Container contentPane = getContentPane();
 

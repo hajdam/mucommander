@@ -19,6 +19,7 @@ package com.mucommander.ui.dialog.file;
 
 import java.awt.BorderLayout;
 import java.awt.Container;
+import java.awt.Window;
 import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -51,14 +52,12 @@ public class ArchivePasswordDialog extends FocusDialog implements ActionListener
     private final static Dimension MAXIMUM_DIALOG_DIMENSION = new Dimension(800,10000);
 
 
-    /**
-     * Creates a new rename file dialog.
-     *
-     * @param mainFrame the parent MainFrame 
-     * @param file the file to rename.
-     */
     public ArchivePasswordDialog(MainFrame mainFrame) {
-        super(mainFrame.getJFrame(), Translator.get("maybe_password_protected"), mainFrame.getJFrame());
+        this(mainFrame.getJFrame());
+    }
+
+    public ArchivePasswordDialog(Window owner) {
+        super(owner, Translator.get("maybe_password_protected"), owner);
 
         Container contentPane = getContentPane();
 
